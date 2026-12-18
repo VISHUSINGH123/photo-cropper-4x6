@@ -8,7 +8,7 @@ A barebones, dependency-free (zero build step, pure HTML/CSS/JS) client-side web
 
 ## Live Demo
 
-Hosted via GitHub Pages from the root of this repository (`index.html` + `app.js`).
+https://vishusingh123.github.io/photo-cropper-4x6/
 
 ## How It Handles a 10 MB Sideways HEIC Upload
 
