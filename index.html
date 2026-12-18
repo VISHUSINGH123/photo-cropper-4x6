@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4:6 Portrait Photo Cropper &lt; 2 MB</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #d4d4d8;
+      --text: #18181b;
+      --muted: #52525b;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --success-text: #166534;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    p.subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .dropzone {
+      display: block;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #f4f4f5;
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .status.info {
+      display: block;
+      background: #f4f4f5;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .status.error {
+      display: block;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .result-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .rotate-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f4f4f5;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .preview-wrap {
+      background: #f4f4f5;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .preview-wrap img {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 6;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      background: #fff;
+    }
+
+    .meta {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+
+    .meta div strong {
+      color: var(--text);
+    }
+
+    .download-btn {
+      margin-top: 14px;
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .download-btn:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>4:6 Portrait Photo Cropper</h1>
+    <p class="subtitle">Upload any photo (JPG, PNG, WebP, HEIC/HEIF) — auto-crops to 4:6 portrait, compresses under 2 MB, ready to download.</p>
+
+    <label class="dropzone" id="dropzone" for="fileInput">
+      <input
+        type="file"
+        id="fileInput"
+        accept="image/*,.heic,.heif"
+      />
+      <strong>Click to choose a photo or drag &amp; drop here</strong>
+      <span>Supports JPEG, PNG, WebP, AVIF, GIF, BMP, and iPhone HEIC / HEIF</span>
+    </label>
+
+    <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+    <section id="resultCard" class="result-card" aria-label="Processed photo">
+      <div class="toolbar">
+        <span id="sizeBadge" class="badge">Ready (&lt; 2 MB)</span>
+        <div class="rotate-group">
+          <button type="button" id="rotateLeftBtn" title="Rotate 90 degrees counter-clockwise">&#8634; Rotate -90&deg;</button>
+          <button type="button" id="rotateRightBtn" title="Rotate 90 degrees clockwise">&#8635; Rotate +90&deg;</button>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <img id="previewImg" alt="4:6 cropped portrait preview" />
+      </div>
+
+      <div class="meta" id="metaStats"></div>
+
+      <a id="downloadLink" class="download-btn" download="portrait-4x6.jpg">Download 4:6 Photo</a>
+    </section>
+  </main>
+
+  <!-- Lightweight EXIF reader (~7 KB) for HEIC/JPEG orientation tags -->
+  <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
+  <!-- WebWorker-based libheif WASM decoder for HEIC/HEIF files -->
+  <script src="https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
